@@ -50,7 +50,12 @@ struct DashboardView: View {
                     
                     LazyVStack(spacing: 20) {
                         if let health = metricsService.currentHealth {
-                            HealthScoreCard(score: health.overallScore, status: health.healthStatus)
+                            HealthScoreCard(
+                                score: health.overallScore,
+                                status: health.healthStatus,
+                                timestamp: health.timestamp,
+                                onRefresh: { metricsService.updateMetrics() }
+                            )
                                 .padding(.horizontal)
                         } else {
                             dashboardLoadingState

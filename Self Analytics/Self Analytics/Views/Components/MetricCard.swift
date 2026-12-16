@@ -39,78 +39,127 @@ struct MetricCard: View {
     
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Image(systemName: icon)
-                    .font(.title2)
-                    .foregroundColor(color)
-                    .accessibilityHidden(true) // Decorative icon
-                
+            HStack(alignment: .top) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .fill(color.opacity(0.12))
+                        .frame(width: 40, height: 40)
+
+                    Image(systemName: icon)
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundColor(color)
+                        .accessibilityHidden(true)
+                }
+
                 Spacer()
-                
-                HStack(spacing: 4) {
+
+                HStack(spacing: 6) {
                     if showCellularIndicator {
                         Text("📱")
                             .font(.caption)
                             .accessibilityLabel(AccessibilityLabels.cellularData)
                     }
-                    
+
                     if isAlert {
-                        Image(systemName: MetricCardLabels.Icon.exclamationmark_triangle_fill)
-                            .foregroundColor(.orange)
-                            .font(.caption)
-                            .accessibilityLabel(AccessibilityLabels.alert)
+                        HStack(spacing: 4) {
+                            Image(systemName: MetricCardLabels.Icon.exclamationmark_triangle_fill)
+                                .font(.caption2)
+                            Text("Attention")
+                                .font(.caption2)
+                                .fontWeight(.semibold)
+                        }
+                        .foregroundColor(.orange)
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 5)
+                        .background(Color.orange.opacity(0.12))
+                        .clipShape(Capsule())
+                        .accessibilityLabel(AccessibilityLabels.alert)
+                    } else {
+                        Image(systemName: "chevron.right")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.tertiary)
+                            .accessibilityHidden(true)
                     }
                 }
             }
-            
+
             VStack(alignment: .leading, spacing: 4) {
                 Text(title)
                     .font(.caption)
+                    .fontWeight(.medium)
                     .foregroundColor(.secondary)
                     .textCase(.uppercase)
                     .accessibilityAddTraits(.isHeader)
-                
+
                 Text(value)
                     .font(.title2)
-                    .fontWeight(.semibold)
+                    .fontWeight(.bold)
                     .foregroundColor(.primary)
-                
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+
                 if let subtitle = subtitle {
                     Text(subtitle)
                         .font(.caption)
                         .foregroundColor(.secondary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.85)
                 }
             }
-            
+
+            Spacer(minLength: 0)
+
             if let percentage = percentage {
-                ProgressView(value: min(max(percentage, 0), 100), total: 100)
-                    .progressViewStyle(LinearProgressViewStyle(tint: color))
-                    .scaleEffect(
-                        x: 1,
-                        y: 2,
-                        anchor: .center
-                    )
-                    .accessibilityLabel(
-                        "Progress: \(Int(percentage)) \(AccessibilityLabels.percent)"
-                    )
+                VStack(alignment: .trailing, spacing: 5) {
+                    ProgressView(value: min(max(percentage, 0), 100), total: 100)
+                        .tint(color)
+                        .accessibilityLabel("Progress: \(Int(percentage)) \(AccessibilityLabels.percent)")
+
+                    Text("\(Int(min(max(percentage, 0), 100)))%")
+                        .font(.caption2)
+                        .fontWeight(.medium)
+                        .foregroundStyle(.secondary)
+                }
+            } else {
+                HStack(spacing: 4) {
+                    Circle()
+                        .fill(color)
+                        .frame(width: 6, height: 6)
+                        .accessibilityHidden(true)
+                    Text(isAlert ? "Needs attention" : "Tap for details")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
             }
         }
-        .padding()
-        .background(Color(.systemBackground))
-        .cornerRadius(12)
-        .shadow(
-            color: .black.opacity(0.1),
-            radius: 2,
-            x: 0,
-            y: 1
+        .frame(maxWidth: .infinity, minHeight: 168, alignment: .topLeading)
+        .padding(14)
+        .background(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(Color(.secondarySystemGroupedBackground))
         )
+        .overlay(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .stroke(isAlert ? Color.orange.opacity(0.28) : Color.primary.opacity(0.06), lineWidth: 1)
+        )
+        .shadow(color: .black.opacity(0.06), radius: 5, x: 0, y: 2)
         .accessibilityElement(children: .combine)
+        .accessibilityHint(AccessibilityLabels.tapToActivate)
     }
 }
 
 struct HealthScoreCard: View {
     let score: Int
     let status: HealthStatus
+    let timestamp: Date?
+    let onRefresh: (() -> Void)?
+
+    init(score: Int, status: HealthStatus, timestamp: Date? = nil, onRefresh: (() -> Void)? = nil) {
+        self.score = score
+        self.status = status
+        self.timestamp = timestamp
+        self.onRefresh = onRefresh
+    }
     
     @State private var isPressed = false
     @State private var showDetails = false
@@ -304,18 +353,18 @@ struct HealthScoreCard: View {
                                     .font(.caption)
                                     .foregroundColor(.secondary)
                                 
-                                Text(Date(), style: .time)
+                                Text(timestamp ?? Date(), style: .time)
                                     .font(.caption)
                                     .foregroundColor(.secondary)
                             }
                         }
                         
-                        // Quick action buttons
-                        HStack(spacing: 12) {
+                        // Quick action
+                        HStack {
                             Button(action: {
-                                // Action for refresh
                                 let impactFeedback = UIImpactFeedbackGenerator(style: .light)
                                 impactFeedback.impactOccurred()
+                                onRefresh?()
                             }) {
                                 HStack(spacing: 4) {
                                     Image(systemName: "arrow.clockwise")
@@ -331,28 +380,8 @@ struct HealthScoreCard: View {
                                 .cornerRadius(8)
                             }
                             .accessibilityLabel("Refresh health score")
-                            
+
                             Spacer()
-                            
-                            Button(action: {
-                                // Action for more details
-                                let impactFeedback = UIImpactFeedbackGenerator(style: .light)
-                                impactFeedback.impactOccurred()
-                            }) {
-                                HStack(spacing: 4) {
-                                    Image(systemName: "info.circle")
-                                        .font(.caption)
-                                    Text("Details")
-                                        .font(.caption)
-                                        .fontWeight(.medium)
-                                }
-                                .padding(.horizontal, 12)
-                                .padding(.vertical, 6)
-                                .background(statusColor.opacity(0.1))
-                                .foregroundColor(statusColor)
-                                .cornerRadius(8)
-                            }
-                            .accessibilityLabel("View detailed health information")
                         }
                     }
                     .transition(.asymmetric(
@@ -647,4 +676,4 @@ struct RecommendationCard: View {
     }
     .padding()
     .background(Color(.systemGroupedBackground))
-} 
+}
