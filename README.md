@@ -38,6 +38,8 @@ A comprehensive iOS app for monitoring device health, performance metrics, cellu
 
 ### Dashboard & Visualization
 - **Health score**: Overall device health (0–100)
+- **Metric cards**: Memory, CPU, battery, storage, network, and free-space cards with readable values, progress indicators, status colors, and alert badges
+- **Metric drill-downs**: Tap any metric card for a focused detail sheet with current values and status
 - **Trend analysis**: Historical performance including battery capacity over time
 - **Color-coded indicators**: Quick visual status
 - **Live updates**: Periodic refresh on the dashboard
@@ -115,6 +117,10 @@ A comprehensive iOS app for monitoring device health, performance metrics, cellu
 2. Open `Self Analytics/Self Analytics.xcodeproj` in Xcode.
 3. Select your development team for the **Self Analytics** app and the **DevicePerformanceWidgetExtension** target (App Group / signing as configured in your Apple Developer setup).
 4. Build and run on a device or simulator.
+
+### Repository build artifacts
+
+Xcode’s local build, index, compilation-cache, and derived-data folders are generated files and are excluded from Git. This includes `DerivedData/` and `DerivedDataCI_local/`; do not commit them.
 
 ### Permissions and capabilities
 - **Battery monitoring** — battery metrics
