@@ -13,6 +13,7 @@ struct StorageProperties {
     static let showAlerts = "showAlerts"
     static let darkModeEnabled = "darkModeEnabled"
     static let weeklyHealthSummaryEnabled = "weeklyHealthSummaryEnabled"
+    static let wideHealthScoreCardEnabled = "wideHealthScoreCardEnabled"
 }
 
 struct SettingViewLabels {
@@ -305,6 +306,9 @@ struct HealthScoreCardLabels {
     static let score = "Score"
     static let deviceHealth = "Device Health"
     static let overallSystemPerformance = "Overall system performance"
+    static let layout = "Health card layout"
+    static let circularLayout = "Circular gauge"
+    static let wideLayout = "Wide progress bar"
     
     struct Icon {
         static let heart_fill = "heart.fill"

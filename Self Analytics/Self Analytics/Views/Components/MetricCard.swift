@@ -148,17 +148,60 @@ struct MetricCard: View {
     }
 }
 
+struct HealthScoreLayoutMenu: View {
+    let isWide: Bool
+    let onSelect: (Bool) -> Void
+
+    var body: some View {
+        Menu {
+            Button {
+                onSelect(false)
+            } label: {
+                Label(
+                    HealthScoreCardLabels.circularLayout,
+                    systemImage: isWide ? "circle" : "checkmark"
+                )
+            }
+
+            Button {
+                onSelect(true)
+            } label: {
+                Label(
+                    HealthScoreCardLabels.wideLayout,
+                    systemImage: isWide ? "checkmark" : "circle"
+                )
+            }
+        } label: {
+            Image(systemName: "slider.horizontal.3")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .frame(width: 32, height: 32)
+                .background(Color.primary.opacity(0.06), in: Circle())
+        }
+        .accessibilityLabel(HealthScoreCardLabels.layout)
+        .accessibilityHint("Choose a circular gauge or a wide progress bar")
+    }
+}
+
 struct HealthScoreCard: View {
     let score: Int
     let status: HealthStatus
     let timestamp: Date?
     let onRefresh: (() -> Void)?
+    let onLayoutChange: ((Bool) -> Void)?
 
-    init(score: Int, status: HealthStatus, timestamp: Date? = nil, onRefresh: (() -> Void)? = nil) {
+    init(
+        score: Int,
+        status: HealthStatus,
+        timestamp: Date? = nil,
+        onRefresh: (() -> Void)? = nil,
+        onLayoutChange: ((Bool) -> Void)? = nil
+    ) {
         self.score = score
         self.status = status
         self.timestamp = timestamp
         self.onRefresh = onRefresh
+        self.onLayoutChange = onLayoutChange
     }
     
     @State private var isPressed = false
@@ -199,6 +242,8 @@ struct HealthScoreCard: View {
                 }
                 
                 Spacer()
+
+                HealthScoreLayoutMenu(isWide: false) { onLayoutChange?($0) }
                 
                 // Enhanced status badge with tap interaction
                 Button(action: {
@@ -470,6 +515,200 @@ struct HealthScoreCard: View {
     }
 }
 
+struct WideHealthScoreCard: View {
+    let score: Int
+    let status: HealthStatus
+    let timestamp: Date?
+    let onRefresh: (() -> Void)?
+    let onLayoutChange: ((Bool) -> Void)?
+
+    init(
+        score: Int,
+        status: HealthStatus,
+        timestamp: Date? = nil,
+        onRefresh: (() -> Void)? = nil,
+        onLayoutChange: ((Bool) -> Void)? = nil
+    ) {
+        self.score = score
+        self.status = status
+        self.timestamp = timestamp
+        self.onRefresh = onRefresh
+        self.onLayoutChange = onLayoutChange
+    }
+
+    private var normalizedScore: Int {
+        min(max(score, 0), 100)
+    }
+
+    private var statusColor: Color {
+        switch status {
+        case .excellent: return .green
+        case .good: return .blue
+        case .fair: return .orange
+        case .poor: return .red
+        }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            HStack(spacing: 12) {
+                Image(systemName: HealthScoreCardLabels.Icon.heart_fill)
+                    .font(.system(size: 19, weight: .semibold))
+                    .foregroundStyle(statusColor)
+                    .frame(width: 44, height: 44)
+                    .background(statusColor.opacity(0.12), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .accessibilityHidden(true)
+
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(HealthScoreCardLabels.deviceHealth)
+                        .font(.headline.weight(.semibold))
+                        .foregroundStyle(.primary)
+                    Text(HealthScoreCardLabels.overallSystemPerformance)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+
+                Spacer(minLength: 8)
+
+                HealthScoreLayoutMenu(isWide: true) { onLayoutChange?($0) }
+
+                Text(status.description)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(statusColor)
+                    .padding(.horizontal, 11)
+                    .padding(.vertical, 7)
+                    .background(statusColor.opacity(0.12), in: Capsule())
+            }
+
+            HStack(alignment: .center, spacing: 20) {
+                VStack(alignment: .leading, spacing: 1) {
+                    HStack(alignment: .firstTextBaseline, spacing: 3) {
+                        Text("\(normalizedScore)")
+                            .font(.system(size: 48, weight: .bold, design: .rounded))
+                            .foregroundStyle(statusColor)
+                            .contentTransition(.numericText())
+                        Text("/ 100")
+                            .font(.caption.weight(.medium))
+                            .foregroundStyle(.secondary)
+                    }
+                    Text(HealthScoreCardLabels.score.uppercased())
+                        .font(.caption2.weight(.semibold))
+                        .tracking(1.1)
+                        .foregroundStyle(.secondary)
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Health score, \(normalizedScore) out of 100")
+
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack {
+                        Text("Overall health")
+                            .font(.subheadline.weight(.medium))
+                            .foregroundStyle(.primary)
+                        Spacer()
+                        Text("\(normalizedScore)%")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(statusColor)
+                    }
+
+                    GeometryReader { geometry in
+                        ZStack(alignment: .leading) {
+                            Capsule()
+                                .fill(Color.primary.opacity(0.08))
+                            Capsule()
+                                .fill(LinearGradient(
+                                    colors: [statusColor.opacity(0.72), statusColor],
+                                    startPoint: .leading,
+                                    endPoint: .trailing
+                                ))
+                                .frame(width: geometry.size.width * CGFloat(normalizedScore) / 100)
+                        }
+                    }
+                    .frame(height: 12)
+                    .accessibilityLabel("Overall health progress: \(normalizedScore) percent")
+
+                    HStack {
+                        Text("Needs attention")
+                        Spacer()
+                        Text("Excellent")
+                    }
+                    .font(.caption2)
+                    .foregroundStyle(.tertiary)
+                }
+            }
+
+            HStack(spacing: 6) {
+                Image(systemName: DashboardViewLabels.Icon.clock)
+                    .accessibilityHidden(true)
+                Text("Updated \(timestamp ?? Date(), style: .relative)")
+                Spacer()
+                if let onRefresh {
+                    Button(action: onRefresh) {
+                        Label(DashboardViewLabels.refresh, systemImage: DashboardViewLabels.Icon.arrow_clockwise)
+                            .font(.caption.weight(.semibold))
+                    }
+                    .buttonStyle(.borderless)
+                    .accessibilityHint(AccessibilityLabels.tapToActivate)
+                }
+            }
+            .font(.caption)
+            .foregroundStyle(.secondary)
+        }
+        .padding(20)
+        .background {
+            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                .fill(Color(.secondarySystemGroupedBackground))
+                .overlay(alignment: .topTrailing) {
+                    Circle()
+                        .fill(statusColor.opacity(0.07))
+                        .frame(width: 150, height: 150)
+                        .blur(radius: 2)
+                        .offset(x: 52, y: -78)
+                        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                }
+        }
+        .overlay {
+            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                .stroke(statusColor.opacity(0.14), lineWidth: 1)
+        }
+        .shadow(color: statusColor.opacity(0.08), radius: 12, x: 0, y: 5)
+    }
+}
+
+struct AdaptiveHealthScoreCard: View {
+    @AppStorage(StorageProperties.wideHealthScoreCardEnabled)
+    private var usesWideLayout = false
+
+    let score: Int
+    let status: HealthStatus
+    let timestamp: Date?
+    let onRefresh: (() -> Void)?
+
+    var body: some View {
+        Group {
+            if usesWideLayout {
+                WideHealthScoreCard(
+                    score: score,
+                    status: status,
+                    timestamp: timestamp,
+                    onRefresh: onRefresh,
+                    onLayoutChange: { usesWideLayout = $0 }
+                )
+                .transition(.opacity.combined(with: .scale(scale: 0.98)))
+            } else {
+                HealthScoreCard(
+                    score: score,
+                    status: status,
+                    timestamp: timestamp,
+                    onRefresh: onRefresh,
+                    onLayoutChange: { usesWideLayout = $0 }
+                )
+                .transition(.opacity.combined(with: .scale(scale: 0.98)))
+            }
+        }
+        .animation(.easeInOut(duration: 0.2), value: usesWideLayout)
+    }
+}
+
 struct AlertCard: View {
     let alert: DeviceAlert
     let onResolve: () -> Void
@@ -674,6 +913,28 @@ struct RecommendationCard: View {
             onComplete: {}
         )
     }
+    .padding()
+    .background(Color(.systemGroupedBackground))
+}
+
+#Preview("Health Score — Wide Concept") {
+    WideHealthScoreCard(
+        score: 78,
+        status: .good,
+        timestamp: Date().addingTimeInterval(-3 * 60),
+        onRefresh: {}
+    )
+    .padding()
+    .background(Color(.systemGroupedBackground))
+}
+
+#Preview("Health Score — Choose Layout") {
+    AdaptiveHealthScoreCard(
+        score: 78,
+        status: .good,
+        timestamp: Date().addingTimeInterval(-3 * 60),
+        onRefresh: {}
+    )
     .padding()
     .background(Color(.systemGroupedBackground))
 }

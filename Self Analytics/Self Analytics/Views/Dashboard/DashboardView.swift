@@ -50,7 +50,7 @@ struct DashboardView: View {
                     
                     LazyVStack(spacing: 20) {
                         if let health = metricsService.currentHealth {
-                            HealthScoreCard(
+                            AdaptiveHealthScoreCard(
                                 score: health.overallScore,
                                 status: health.healthStatus,
                                 timestamp: health.timestamp,
