@@ -93,6 +93,14 @@ struct MainTabViewLabels {
     static let configure_app_settings_and_preferences = "Configure app settings and preferences"
     static let mainNavigation = "Main Navigation"
     static let navigate_between_dashboard_usage_history_and_settings = "Navigate between dashboard, data usage, security scan, and settings. Open device history from the data usage screen."
+    static let enableNotifications = "Enable Notifications"
+    static let requesting = "Requesting…"
+    static let enable = "Enable"
+    static let notNow = "Not Now"
+    static let notificationDescription = "Get alerts for network changes, high CPU/memory, low storage, battery drain, and iOS update recommendations. You can change this any time in Settings."
+    static let notificationsAreDisabled = "Notifications are Disabled"
+    static let openiOSSettings = "Open iOS Settings"
+    static let toTurnThemOn = "To turn them on, open iOS Settings → Notifications → Self Analytics."
 }
 
 struct HistoryViewLabels {
