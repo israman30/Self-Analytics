@@ -144,8 +144,7 @@ struct DataUsageStatisticsView: View {
                 .font(.headline)
                 .foregroundColor(.primary)
             
-            if #available(iOS 16.0, *) {
-                Chart(dataUsageService.getChartData(for: selectedTimeRange)) { data in
+            Chart(dataUsageService.getChartData(for: selectedTimeRange)) { data in
                     AreaMark(
                         x: .value("Time", data.date),
                         y: .value("Cellular", data.cellularBytes)
@@ -203,22 +202,6 @@ struct DataUsageStatisticsView: View {
                             }
                         }
                     }
-                }
-            } else {
-                // Fallback for iOS < 16
-                VStack {
-                    Text("Charts require iOS 16 or later")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
-                    
-                    Rectangle()
-                        .fill(Color.gray.opacity(0.2))
-                        .frame(height: 200)
-                        .overlay(
-                            Text("Chart Preview")
-                                .foregroundColor(.secondary)
-                        )
-                }
             }
         }
         .padding()
@@ -242,8 +225,7 @@ struct DataUsageStatisticsView: View {
             )) {
                 let topApps = summary.topApps.prefix(5)
                 
-                if #available(iOS 16.0, *) {
-                    Chart(Array(topApps), id: \.bundleIdentifier) { app in
+                Chart(Array(topApps), id: \.bundleIdentifier) { app in
                         BarMark(
                             x: .value("Usage", app.totalBytes),
                             y: .value("App", app.appName)
@@ -261,29 +243,6 @@ struct DataUsageStatisticsView: View {
                                 }
                             }
                         }
-                    }
-                } else {
-                    // Fallback for iOS < 16
-                    VStack(spacing: 8) {
-                        ForEach(Array(topApps), id: \.bundleIdentifier) { app in
-                            HStack {
-                                Text(app.appName)
-                                    .font(.subheadline)
-                                    .foregroundColor(.primary)
-                                
-                                Spacer()
-                                
-                                Text(app.formattedTotalUsage)
-                                    .font(.subheadline)
-                                    .fontWeight(.semibold)
-                                    .foregroundColor(.blue)
-                            }
-                            .padding(.horizontal)
-                            .padding(.vertical, 8)
-                            .background(Color(.systemGray6))
-                            .cornerRadius(8)
-                        }
-                    }
                 }
             }
         }

@@ -179,8 +179,7 @@ struct AppDataUsageDetailView: View {
                 .font(.headline)
                 .foregroundColor(.primary)
             
-            if #available(iOS 16.0, *) {
-                Chart([
+            Chart([
                     ("Cellular", app.cellularBytes, Color.red),
                     ("Wi-Fi", app.wifiBytes, Color.green)
                 ], id: \.0) { data in
@@ -222,75 +221,6 @@ struct AppDataUsageDetailView: View {
                                 .font(.caption)
                         }
                     }
-                }
-            } else {
-                // Fallback for iOS < 16
-                VStack(spacing: 16) {
-                    HStack(spacing: 20) {
-                        // Cellular
-                        VStack(spacing: 8) {
-                            ZStack {
-                                Circle()
-                                    .stroke(Color.red.opacity(0.2), lineWidth: 8)
-                                    .frame(width: 80, height: 80)
-                                
-                                Circle()
-                                    .trim(from: 0, to: app.cellularPercentage / 100)
-                                    .stroke(Color.red, style: StrokeStyle(lineWidth: 8, lineCap: .round))
-                                    .frame(width: 80, height: 80)
-                                    .rotationEffect(.degrees(-90))
-                                
-                                VStack {
-                                    Text("\(String(format: "%.1f", app.cellularPercentage))%")
-                                        .font(.caption)
-                                        .fontWeight(.bold)
-                                        .foregroundColor(.red)
-                                }
-                            }
-                            
-                            Text("Cellular")
-                                .font(.caption)
-                                .foregroundColor(.secondary)
-                            
-                            Text(app.formattedCellularUsage)
-                                .font(.subheadline)
-                                .fontWeight(.semibold)
-                                .foregroundColor(.primary)
-                        }
-                        
-                        // Wi-Fi
-                        VStack(spacing: 8) {
-                            ZStack {
-                                Circle()
-                                    .stroke(Color.green.opacity(0.2), lineWidth: 8)
-                                    .frame(width: 80, height: 80)
-                                
-                                Circle()
-                                    .trim(from: 0, to: app.wifiPercentage / 100)
-                                    .stroke(Color.green, style: StrokeStyle(lineWidth: 8, lineCap: .round))
-                                    .frame(width: 80, height: 80)
-                                    .rotationEffect(.degrees(-90))
-                                
-                                VStack {
-                                    Text("\(String(format: "%.1f", app.wifiPercentage))%")
-                                        .font(.caption)
-                                        .fontWeight(.bold)
-                                        .foregroundColor(.green)
-                                }
-                            }
-                            
-                            Text("Wi-Fi")
-                                .font(.caption)
-                                .foregroundColor(.secondary)
-                            
-                            Text(app.formattedWifiUsage)
-                                .font(.subheadline)
-                                .fontWeight(.semibold)
-                                .foregroundColor(.primary)
-                        }
-                    }
-                }
-                .frame(height: 200)
             }
         }
         .padding()
@@ -350,8 +280,7 @@ struct AppDataUsageDetailView: View {
                 .font(.headline)
                 .foregroundColor(.primary)
             
-            if #available(iOS 16.0, *) {
-                Chart(dataUsageService.getChartData(for: selectedPeriod)) { data in
+            Chart(dataUsageService.getChartData(for: selectedPeriod)) { data in
                     AreaMark(
                         x: .value("Time", data.date),
                         y: .value("Usage", data.totalBytes)
@@ -376,22 +305,6 @@ struct AppDataUsageDetailView: View {
                             }
                         }
                     }
-                }
-            } else {
-                // Fallback for iOS < 16
-                VStack {
-                    Text("Charts require iOS 16 or later")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
-                    
-                    Rectangle()
-                        .fill(Color.gray.opacity(0.2))
-                        .frame(height: 200)
-                        .overlay(
-                            Text("Usage History Chart")
-                                .foregroundColor(.secondary)
-                        )
-                }
             }
         }
         .padding()
