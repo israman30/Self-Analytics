@@ -101,6 +101,7 @@ struct MainTabViewLabels {
     static let notificationsAreDisabled = "Notifications are Disabled"
     static let openiOSSettings = "Open iOS Settings"
     static let toTurnThemOn = "To turn them on, open iOS Settings → Notifications → Self Analytics."
+    static let ok = "OK"
 }
 
 struct HistoryViewLabels {

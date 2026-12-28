@@ -103,7 +103,7 @@ struct MainTabView: View {
                     openURL(url)
                 }
             }
-            Button("OK", role: .cancel) {}
+            Button(MainTabViewLabels.ok, role: .cancel) {}
         } message: {
             Text(MainTabViewLabels.toTurnThemOn)
         }
