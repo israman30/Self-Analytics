@@ -18,8 +18,8 @@ import UserNotifications
 /// - Defers the system notification prompt until after onboarding to avoid stacking multiple modal experiences.
 struct MainTabView: View {
     @AppStorage(StorageProperties.notificationsEnabled) private var notificationsEnabled = true
-    @AppStorage("didShowNotificationsPermissionPrompt") private var didShowNotificationsPermissionPrompt = false
-    @AppStorage("didShowWelcome") private var didShowWelcome = false
+    @AppStorage(StorageProperties.didShowNotificationsPermissionPrompt) private var didShowNotificationsPermissionPrompt = false
+    @AppStorage(StorageProperties.didShowWelcome) private var didShowWelcome = false
     
     @State private var activeSheet: ActiveSheet?
     @State private var showNotificationsPermissionAlert = false

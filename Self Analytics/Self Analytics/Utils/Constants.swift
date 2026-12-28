@@ -14,6 +14,8 @@ struct StorageProperties {
     static let darkModeEnabled = "darkModeEnabled"
     static let weeklyHealthSummaryEnabled = "weeklyHealthSummaryEnabled"
     static let wideHealthScoreCardEnabled = "wideHealthScoreCardEnabled"
+    static let didShowNotificationsPermissionPrompt = "didShowNotificationsPermissionPrompt"
+    static let didShowWelcome = "didShowWelcome"
 }
 
 struct SettingViewLabels {
