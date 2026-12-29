@@ -15,6 +15,7 @@ struct StorageProperties {
     static let weeklyHealthSummaryEnabled = "weeklyHealthSummaryEnabled"
     static let wideHealthScoreCardEnabled = "wideHealthScoreCardEnabled"
     static let didShowNotificationsPermissionPrompt = "didShowNotificationsPermissionPrompt"
+    
     static let didShowWelcome = "didShowWelcome"
 }
 
@@ -93,6 +94,7 @@ struct SettingViewLabels {
     static let dataUsage = "Data Usage"
     static let dataUsageFooter = "Configure data usage limits and alerts to monitor your cellular and Wi-Fi data consumption."
     static let error = "Error"
+    static let notificationsAreDisabled = "Notifications Are Disabled"
     static let openiOSSettings = "Open iOS Settings"
     static let toTurnThemOn = "To turn them on, open iOS Settings → Notifications → Self Analytics."
 }
@@ -126,7 +128,7 @@ struct MainTabViewLabels {
     static let notificationsAreDisabled = "Notifications are Disabled"
     static let openiOSSettings = "Open iOS Settings"
     static let toTurnThemOn = "To turn them on, open iOS Settings → Notifications → Self Analytics."
-    static let ok = "OK"
+    static let ok = ""
 }
 
 struct HistoryViewLabels {
