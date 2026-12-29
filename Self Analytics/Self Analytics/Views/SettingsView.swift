@@ -78,7 +78,7 @@ struct SettingsView: View {
                     )
                     
                 } header: {
-                    Label(SettingViewLabels.currentDevice, systemImage: "iphone")
+                    Label(SettingViewLabels.currentDevice, systemImage: SettingViewLabels.Icon.iphone)
                         .accessibilityAddTraits(.isHeader)
                 }
                 
@@ -111,15 +111,15 @@ struct SettingsView: View {
                                 AccessibilityHints.show_or_hide_alert_notifications_in_the_app
                             )
                         
-                        Toggle("Weekly Health Summary", isOn: $weeklyHealthSummaryEnabled)
+                        Toggle(SettingViewLabels.weeklyHealthSummary, isOn: $weeklyHealthSummaryEnabled)
                             .onChange(of: weeklyHealthSummaryEnabled) { _, _ in
                                 Task { await ProactiveNotificationService.shared.refreshScheduling() }
                             }
-                            .accessibilityLabel("Weekly Health Summary")
-                            .accessibilityHint("Sunday morning notification with your device health summary")
+                            .accessibilityLabel(SettingViewLabels.weeklyHealthSummary)
+                            .accessibilityHint(AccessibilityLabels.weeklyHealthSummaryHint)
                     }
                 } header: {
-                    Label(SettingViewLabels.notifications, systemImage: "bell.badge")
+                    Label(SettingViewLabels.notifications, systemImage: SettingViewLabels.Icon.bell_badge)
                         .accessibilityAddTraits(.isHeader)
                 }
                 
@@ -140,7 +140,7 @@ struct SettingsView: View {
                     )
                     
                 } header: {
-                    Label(SettingViewLabels.appSettings, systemImage: "slider.horizontal.3")
+                    Label(SettingViewLabels.appSettings, systemImage: SettingViewLabels.Icon.slider_horizontal_3)
                         .accessibilityAddTraits(.isHeader)
                 }
                 
@@ -149,20 +149,20 @@ struct SettingsView: View {
                         activeSheet = .dataUsageSettings
                     } label: {
                         HStack {
-                            Label("Data Usage Settings", systemImage: "antenna.radiowaves.left.and.right")
+                            Label(SettingViewLabels.dataUsageSettings, systemImage: SettingViewLabels.Icon.antenna_radiowaves_left_and_right)
                             Spacer()
-                            Image(systemName: "chevron.right")
+                            Image(systemName: SettingViewLabels.Icon.chevron_right)
                                 .font(.caption.weight(.semibold))
                                 .foregroundStyle(.tertiary)
                         }
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Data Usage Settings")
-                    .accessibilityHint("Configure data usage limits and alerts")
+                    .accessibilityLabel(SettingViewLabels.dataUsageSettings)
+                    .accessibilityHint(AccessibilityLabels.dataUsageSettingsHint)
                     .accessibilityAddTraits(.isButton)
                     
                     HStack {
-                        Text("Active Limits")
+                        Text(SettingViewLabels.activeLimits)
                         Spacer()
                         Text("\(dataUsageService.dataUsageLimits.filter { $0.isEnabled }.count)")
                             .foregroundColor(.secondary)
@@ -171,7 +171,7 @@ struct SettingsView: View {
                     .accessibilityLabel("Active data usage limits: \(dataUsageService.dataUsageLimits.filter { $0.isEnabled }.count)")
                     
                     HStack {
-                        Text("Active Alerts")
+                        Text(SettingViewLabels.activeLimits)
                         Spacer()
                         Text("\(dataUsageService.activeAlerts.filter { !$0.isRead }.count)")
                             .foregroundColor(.secondary)
@@ -180,10 +180,10 @@ struct SettingsView: View {
                     .accessibilityLabel("Active data usage alerts: \(dataUsageService.activeAlerts.filter { !$0.isRead }.count)")
                     
                 } header: {
-                    Label("Data Usage", systemImage: "chart.bar.doc.horizontal")
+                    Label(SettingViewLabels.dataUsage, systemImage: SettingViewLabels.Icon.chart_bar_doc_horizontal)
                         .accessibilityAddTraits(.isHeader)
                 } footer: {
-                    Text("Configure data usage limits and alerts to monitor your cellular and Wi-Fi data consumption.")
+                    Text(SettingViewLabels.dataUsageFooter)
                 }
                 
                 Section {
@@ -205,7 +205,7 @@ struct SettingsView: View {
                     .accessibilityElement(children: .combine)
                     .accessibilityLabel("Build Number: \(SettingViewLabels.build_number)")
                 } header: {
-                    Label(SettingViewLabels.about, systemImage: "info.circle")
+                    Label(SettingViewLabels.about, systemImage: SettingViewLabels.Icon.info_circle)
                         .accessibilityAddTraits(.isHeader)
                 }
                 
@@ -214,9 +214,9 @@ struct SettingsView: View {
                         activeSheet = .privacyPolicy
                     } label: {
                         HStack {
-                            Label(SettingViewLabels.privacyPolicy, systemImage: "hand.raised")
+                            Label(SettingViewLabels.privacyPolicy, systemImage: SettingViewLabels.Icon.hand_raised)
                             Spacer()
-                            Image(systemName: "chevron.right")
+                            Image(systemName: SettingViewLabels.Icon.chevron_right)
                                 .font(.caption.weight(.semibold))
                                 .foregroundStyle(.tertiary)
                         }
@@ -230,9 +230,9 @@ struct SettingsView: View {
                         activeSheet = .termsOfService
                     } label: {
                         HStack {
-                            Label(SettingViewLabels.termsOfService, systemImage: "doc.text")
+                            Label(SettingViewLabels.termsOfService, systemImage: SettingViewLabels.Icon.doc_text)
                             Spacer()
-                            Image(systemName: "chevron.right")
+                            Image(systemName: SettingViewLabels.Icon.chevron_right)
                                 .font(.caption.weight(.semibold))
                                 .foregroundStyle(.tertiary)
                         }
@@ -246,9 +246,9 @@ struct SettingsView: View {
                         activeSheet = .contactSupport
                     } label: {
                         HStack {
-                            Label(SettingViewLabels.contactSupport, systemImage: "envelope")
+                            Label(SettingViewLabels.contactSupport, systemImage: SettingViewLabels.Icon.envelope)
                             Spacer()
-                            Image(systemName: "chevron.right")
+                            Image(systemName: SettingViewLabels.Icon.chevron_right)
                                 .font(.caption.weight(.semibold))
                                 .foregroundStyle(.tertiary)
                         }
@@ -258,7 +258,7 @@ struct SettingsView: View {
                     .accessibilityHint(AccessibilityLabels.tapToContactOurSupportTeam)
                     .accessibilityAddTraits(.isButton)
                 } header: {
-                    Label(SettingViewLabels.support, systemImage: "questionmark.circle")
+                    Label(SettingViewLabels.support, systemImage: SettingViewLabels.Icon.questionmark_circle)
                         .accessibilityAddTraits(.isHeader)
                 }
                 
@@ -266,7 +266,7 @@ struct SettingsView: View {
                     Button {
                         Task { await exportData() }
                     } label: {
-                        Label(SettingViewLabels.exportData, systemImage: "square.and.arrow.up")
+                        Label(SettingViewLabels.exportData, systemImage: SettingViewLabels.Icon.square_and_arrow_up)
                     }
                     .disabled(dataManagementService.isExporting)
                     .accessibilityLabel(SettingViewLabels.exportData)
@@ -305,7 +305,7 @@ struct SettingsView: View {
                         .accessibilityLabel(AccessibilityLabels.clearingInProgress)
                     }
                 } header: {
-                    Label(SettingViewLabels.data, systemImage: "externaldrive")
+                    Label(SettingViewLabels.data, systemImage: SettingViewLabels.Icon.externaldrive)
                         .accessibilityAddTraits(.isHeader)
                 }
             }
@@ -342,20 +342,20 @@ struct SettingsView: View {
             } message: {
                 Text(SettingViewLabels.clearDataMessage)
             }
-            .alert("Error", isPresented: $showingErrorAlert) {
-                Button("OK", role: .cancel) { }
+            .alert(SettingViewLabels.error, isPresented: $showingErrorAlert) {
+                Button(SettingViewLabels.ok, role: .cancel) { }
             } message: {
                 Text(errorMessage)
             }
-            .alert("Notifications are Disabled", isPresented: $showNotificationsDeniedAlert) {
-                Button("Open iOS Settings") {
+            .alert(SettingViewLabels.notificationsAreDisabled, isPresented: $showNotificationsDeniedAlert) {
+                Button(SettingViewLabels.openiOSSettings) {
                     if let url = URL(string: UIApplication.openSettingsURLString) {
                         openURL(url)
                     }
                 }
-                Button("OK", role: .cancel) {}
+                Button(SettingViewLabels.ok, role: .cancel) {}
             } message: {
-                Text("To turn them on, open iOS Settings → Notifications → Self Analytics.")
+                Text(SettingViewLabels.toTurnThemOn)
             }
             .navigationTitle(SettingViewLabels.settings)
             .navigationBarTitleDisplayMode(.large)
@@ -370,7 +370,7 @@ struct SettingsView: View {
             exportURLs = urls
             showingExportSheet = true
         } catch {
-            errorMessage = "Failed to export data: \(error.localizedDescription)"
+            errorMessage = SettingViewLabels.exportError
             showingErrorAlert = true
         }
     }

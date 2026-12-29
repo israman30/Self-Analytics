@@ -27,6 +27,22 @@ struct SettingViewLabels {
     static let appSettings = "App Settings"
     static let autorefreshInterval = "Auto Refresh Interval"
     
+    struct Icon {
+        static let iphone = "iphone"
+        static let bell_badge = "bell.badge"
+        static let slider_horizontal_3 = "slider.horizontal.3"
+        static let antenna_radiowaves_left_and_right = "antenna.radiowaves.left.and.right"
+        static let chevron_right = "chevron.right"
+        static let chart_bar_doc_horizontal = "chart.bar.doc.horizontal"
+        static let info_circle = "info.circle"
+        static let hand_raised = "hand.raised"
+        static let doc_text = "doc.text"
+        static let envelope = "envelope"
+        static let questionmark_circle = "questionmark.circle"
+        static let square_and_arrow_up = "square.and.arrow.up"
+        static let externaldrive = "externaldrive"
+    }
+    
     struct TimeIntervar {
         static let two_seconds = "2 seconds"
         static let five_seconds = "5 seconds"
@@ -70,6 +86,15 @@ struct SettingViewLabels {
     static let deviceModel = "Model"
     static let systemVersion = "System Version"
     static let currentDevice = "Current Device"
+    
+    static let weeklyHealthSummary = "Weekly Health Summary"
+    static let dataUsageSettings = "Data Usage Settings"
+    static let activeLimits = "Active Limits"
+    static let dataUsage = "Data Usage"
+    static let dataUsageFooter = "Configure data usage limits and alerts to monitor your cellular and Wi-Fi data consumption."
+    static let error = "Error"
+    static let openiOSSettings = "Open iOS Settings"
+    static let toTurnThemOn = "To turn them on, open iOS Settings → Notifications → Self Analytics."
 }
 
 struct MainTabViewLabels {
@@ -606,6 +631,10 @@ struct AccessibilityLabels {
     static let performanceMetricsCharts = "Performance Metrics Charts"
     static let detailed_charts_showing_memory_CPU_battery_and_storage_usage_over_time = "Detailed charts showing memory, CPU, battery, and storage usage over time"
     static let summary_of_key_performance_metrics_including_average_health_score_peak_usage_and_data_points = "Summary of key performance metrics including average health score, peak usage, and data points"
+    
+    // Settings
+    static let weeklyHealthSummaryHint = "Sunday morning notification with your device health summary"
+    static let dataUsageSettingsHint = "Configure data usage limits and alerts"
 }
 
 struct AccessibilityHints {
