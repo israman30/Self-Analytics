@@ -614,3 +614,20 @@ struct AccessibilityHints {
     static let select_how_often_the_app_should_refresh_device_metrics = "Select how often the app should refresh device metrics"
     static let configure_app_preferences_and_manage_data = "Configure app preferences and manage data"
 }
+
+struct NotificationPermissionPromptViewLabels {
+    
+    static let enableNotifications  = "Enable Notifications"
+    static let notificationDescription = "Get alerts for network changes, high CPU/memory, low storage, battery drain, and iOS update recommendations. You can change this any time in Settings."
+    static let notificationsDisabled = "Notifications are currently disabled for Self Analytics."
+    static let openSettingsInstructions = "To turn them on, open iOS Settings → Notifications → Self Analytics."
+    static let openSettingsButton = "Open iOS Settings"
+    static let requesting = "Requesting…"
+    static let notNow = "Not Now"
+    static let notificationsTitle = "Notifications"
+    static let close = "Close"
+    
+    struct Icon {
+        static let bell_badge_fill = "bell.badge.fill"
+    }
+}
