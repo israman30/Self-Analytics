@@ -41,17 +41,10 @@ struct DataStorageView: View {
                         }
                         .padding(.horizontal)
                         
-                        storageDetailSection(health: health)
+                        StorageDetailSection(health: health)
                             .padding(.horizontal)
                     } else {
-                        VStack(spacing: 10) {
-                            ProgressView()
-                            Text(DashboardViewLabels.loadingMetrics)
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
-                        }
-                        .frame(maxWidth: .infinity)
-                        .padding(32)
+                        LoadingMetrics()
                     }
                 }
                 .padding(.vertical)
@@ -70,9 +63,28 @@ struct DataStorageView: View {
             .presentationDetents([.medium, .large])
         }
     }
-    
-    @ViewBuilder
-    private func storageDetailSection(health: DeviceHealth) -> some View {
+}
+
+#Preview {
+    DataStorageView(metricsService: DeviceMetricsService())
+}
+
+struct LoadingMetrics: View {
+    var body: some View {
+        VStack(spacing: 10) {
+            ProgressView()
+            Text(DashboardViewLabels.loadingMetrics)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(32)
+    }
+}
+
+struct StorageDetailSection: View {
+    var health: DeviceHealth
+    var body: some View {
         VStack(spacing: 12) {
             GroupBox {
                 VStack(alignment: .leading, spacing: 10) {
@@ -86,17 +98,20 @@ struct DataStorageView: View {
                     .foregroundStyle(.secondary)
                     
                     Divider()
-                    
-                    storageMetricRow(DashboardViewLabels.MetricDetail.used, health.storage.formattedUsedSpace)
-                    storageMetricRow(DashboardViewLabels.MetricDetail.available, health.storage.formattedAvailableSpace)
-                    storageMetricRow(DashboardViewLabels.MetricDetail.total, health.storage.formattedTotalSpace)
+                    StorageMetricRow(title: DashboardViewLabels.MetricDetail.used, value: health.storage.formattedUsedSpace)
+                    StorageMetricRow(title: DashboardViewLabels.MetricDetail.available, value: health.storage.formattedAvailableSpace)
+                    StorageMetricRow(title: DashboardViewLabels.MetricDetail.total, value: health.storage.formattedTotalSpace)
                 }
             }
         }
         .accessibilityElement(children: .contain)
     }
-    
-    private func storageMetricRow(_ title: String, _ value: String) -> some View {
+}
+
+struct StorageMetricRow: View {
+    var title: String
+    var value: String
+    var body: some View {
         HStack(alignment: .firstTextBaseline) {
             Text(title)
                 .font(.subheadline)
@@ -108,8 +123,4 @@ struct DataStorageView: View {
                 .foregroundStyle(.primary)
         }
     }
-}
-
-#Preview {
-    DataStorageView(metricsService: DeviceMetricsService())
 }
