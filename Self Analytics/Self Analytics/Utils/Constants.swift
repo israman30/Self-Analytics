@@ -131,6 +131,15 @@ struct MainTabViewLabels {
     static let ok = ""
 }
 
+struct WelcomeViewLabels {
+    static let icon = "sparkles"
+    static let title = "Welcome to Device Health"
+    static let description = "Monitor device health, track data usage, and review security signals in one place. Get clear trends, alerts, and recommendations to help keep your iPhone running smoothly."
+    static let getStarted = "Get Started"
+    static let navigationTitle = "Welcome"
+    static let close = "Close"
+}
+
 struct HistoryViewLabels {
     static let history = "History"
     static let timeRange = "Time Range"

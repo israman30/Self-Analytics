@@ -14,17 +14,17 @@ struct WelcomeView: View {
         NavigationStack {
             VStack(spacing: 16) {
                 VStack(spacing: 10) {
-                    Image(systemName: "sparkles")
+                    Image(systemName: WelcomeViewLabels.icon)
                         .font(.system(size: 44))
                         .foregroundStyle(.tint)
                         .accessibilityHidden(true)
                     
-                    Text("Welcome to Device Health")
+                    Text(WelcomeViewLabels.title)
                         .font(.title2)
                         .fontWeight(.bold)
                         .multilineTextAlignment(.center)
                     
-                    Text("Monitor device health, track data usage, and review security signals in one place. Get clear trends, alerts, and recommendations to help keep your iPhone running smoothly.")
+                    Text(WelcomeViewLabels.description)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
@@ -33,18 +33,18 @@ struct WelcomeView: View {
                 
                 Spacer()
                 
-                Button("Get Started") {
+                Button(WelcomeViewLabels.getStarted) {
                     onGetStarted()
                 }
                 .buttonStyle(.borderedProminent)
                 .fontWeight(.semibold)
             }
             .padding(24)
-            .navigationTitle("Welcome")
+            .navigationTitle(WelcomeViewLabels.navigationTitle)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Close") { onGetStarted() }
+                    Button(WelcomeViewLabels.close) { onGetStarted() }
                 }
             }
         }
