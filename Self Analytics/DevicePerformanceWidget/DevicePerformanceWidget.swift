@@ -50,3 +50,15 @@ struct DevicePerformanceTimelineProvider: TimelineProvider {
         completion(Timeline(entries: [entry], policy: .after(refresh)))
     }
 }
+
+#Preview(as: .systemSmall) {
+    DevicePerformanceWidget()
+} timeline: {
+    DevicePerformanceEntry(date: Date(), payload: .placeholder)
+}
+
+#Preview(as: .systemMedium) {
+    DevicePerformanceWidget()
+} timeline: {
+    DevicePerformanceEntry(date: Date(), payload: .placeholder)
+}
