@@ -661,8 +661,15 @@
       }
     },
     "%lld%%" : {
+      "comment" : "%lld%%",
       "localizations" : {
         "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld%%"
+          }
+        },
+        "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld%%"
