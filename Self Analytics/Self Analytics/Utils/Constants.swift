@@ -128,7 +128,7 @@ struct MainTabViewLabels {
     static let notificationsAreDisabled = "Notifications are Disabled"
     static let openiOSSettings = "Open iOS Settings"
     static let toTurnThemOn = "To turn them on, open iOS Settings → Notifications → Self Analytics."
-    static let ok = ""
+    static let ok = "OK"
 }
 
 struct WelcomeViewLabels {
@@ -255,6 +255,9 @@ struct DashboardViewLabels {
         static let wifiConnected = "Wi-Fi Connected"
         static let usingCellularData = "Using Cellular Data"
         static let ethernetConnected = "Ethernet Connected"
+        static let attention = "Attention"
+        static let needsAttention = "Needs attention"
+        static let tapForDetails = "Tap for details"
     }
     
     struct Icon {
@@ -267,8 +270,12 @@ struct DashboardViewLabels {
         static let clock = "clock"
         static let chevron_up = "chevron.up"
         static let chevron_down = "chevron.down"
+        static let chevron_right = "chevron.right"
         static let circle_dotted = "circle.dotted"
+        static let circle = "circle"
+        static let checkmark = "checkmark"
         static let battery_100 = "battery.100"
+        static let slider_horizontal_3 = "slider.horizontal.3"
         
         static let speedometer = "speedometer"
         static let trash = "trash"
@@ -356,9 +363,26 @@ struct HealthScoreCardLabels {
     static let layout = "Health card layout"
     static let circularLayout = "Circular gauge"
     static let wideLayout = "Wide progress bar"
+    static let hide = "hide"
+    static let show = "show"
+    static let performanceLevel = "Performance Level"
+    static let lastUpdated = "Last Updated"
+    static let refresh = "Refresh"
+    
+    static let optimalPerformance = "Optimal performance with all systems running smoothly"
+    static let goodPerformance = "Good performance with minor optimizations possible"
+    static let fairPerformance = "Fair performance, some improvements recommended"
+    static let poorPerformance = "Poor performance, immediate attention needed"
+    
+    static let overallHealth = "Overall health"
+    static let needsAttention = "Needs attention"
+    static let excellent = "Excellent"
     
     struct Icon {
         static let heart_fill = "heart.fill"
+        static let chevron_up = "chevron.up"
+        static let chevron_down = "chevron.down"
+        static let arrow_clockwise = "arrow.clockwise"
     }
 }
 
@@ -588,6 +612,10 @@ struct AccessibilityLabels {
     static let collapseAlerts = "Collapse alerts"
     static let expandRecommendations = "Expand recommendations"
     static let collapseRecommendations = "Collapse recommendations"
+    static let layout = "Choose a circular gauge or a wide progress bar"
+    static let doubleTapToToggleDetails = "Double tap to toggle detailed information"
+    static let refresh = "Refresh health score"
+    static let lastUpdated = "Last Updated"
     
     // Widget Accessibility
     static let deviceHealthWidget = "Device Health Widget"
@@ -646,6 +674,8 @@ struct AccessibilityLabels {
     // Settings
     static let weeklyHealthSummaryHint = "Sunday morning notification with your device health summary"
     static let dataUsageSettingsHint = "Configure data usage limits and alerts"
+    
+    static let startNetworkSpeedTest = "Starts the network speed test"
 }
 
 struct AccessibilityHints {
@@ -653,6 +683,9 @@ struct AccessibilityHints {
     static let show_or_hide_alert_notifications_in_the_app = "Show or hide alert notifications in the app"
     static let select_how_often_the_app_should_refresh_device_metrics = "Select how often the app should refresh device metrics"
     static let configure_app_preferences_and_manage_data = "Configure app preferences and manage data"
+    static let noTestHistoryAvailable = "No test history available"
+    static let viewPastSpeedTestResults = "View past speed test results"
+    static let closeSpeedTestView = "Closes the speed test view"
 }
 
 struct NotificationPermissionPromptViewLabels {

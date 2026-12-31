@@ -64,7 +64,7 @@ struct MetricCard: View {
                         HStack(spacing: 4) {
                             Image(systemName: MetricCardLabels.Icon.exclamationmark_triangle_fill)
                                 .font(.caption2)
-                            Text("Attention")
+                            Text(DashboardViewLabels.MetricCard.attention)
                                 .font(.caption2)
                                 .fontWeight(.semibold)
                         }
@@ -75,7 +75,7 @@ struct MetricCard: View {
                         .clipShape(Capsule())
                         .accessibilityLabel(AccessibilityLabels.alert)
                     } else {
-                        Image(systemName: "chevron.right")
+                        Image(systemName: DashboardViewLabels.Icon.chevron_right)
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(.tertiary)
                             .accessibilityHidden(true)
@@ -126,7 +126,7 @@ struct MetricCard: View {
                         .fill(color)
                         .frame(width: 6, height: 6)
                         .accessibilityHidden(true)
-                    Text(isAlert ? "Needs attention" : "Tap for details")
+                    Text(isAlert ? DashboardViewLabels.MetricCard.needsAttention : DashboardViewLabels.MetricCard.tapForDetails)
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }
@@ -159,7 +159,7 @@ struct HealthScoreLayoutMenu: View {
             } label: {
                 Label(
                     HealthScoreCardLabels.circularLayout,
-                    systemImage: isWide ? "circle" : "checkmark"
+                    systemImage: isWide ? DashboardViewLabels.Icon.circle : DashboardViewLabels.Icon.checkmark
                 )
             }
 
@@ -168,18 +168,18 @@ struct HealthScoreLayoutMenu: View {
             } label: {
                 Label(
                     HealthScoreCardLabels.wideLayout,
-                    systemImage: isWide ? "checkmark" : "circle"
+                    systemImage: isWide ? DashboardViewLabels.Icon.checkmark : DashboardViewLabels.Icon.circle
                 )
             }
         } label: {
-            Image(systemName: "slider.horizontal.3")
+            Image(systemName: DashboardViewLabels.Icon.slider_horizontal_3)
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
                 .frame(width: 32, height: 32)
                 .background(Color.primary.opacity(0.06), in: Circle())
         }
         .accessibilityLabel(HealthScoreCardLabels.layout)
-        .accessibilityHint("Choose a circular gauge or a wide progress bar")
+        .accessibilityHint(AccessibilityLabels.layout)
     }
 }
 
@@ -256,7 +256,7 @@ struct HealthScoreCard: View {
                             .font(.caption)
                             .fontWeight(.medium)
                         
-                        Image(systemName: showDetails ? "chevron.up" : "chevron.down")
+                        Image(systemName: showDetails ? HealthScoreCardLabels.Icon.chevron_up : HealthScoreCardLabels.Icon.chevron_down)
                             .font(.caption2)
                             .rotationEffect(.degrees(showDetails ? 180 : 0))
                             .animation(.easeInOut(duration: 0.2), value: showDetails)
@@ -267,8 +267,8 @@ struct HealthScoreCard: View {
                     .foregroundColor(statusColor)
                     .cornerRadius(12)
                 }
-                .accessibilityLabel("Health status: \(status.description). Tap to \(showDetails ? "hide" : "show") details")
-                .accessibilityHint("Double tap to toggle detailed information")
+                .accessibilityLabel("Health status: \(status.description). Tap to \(showDetails ? HealthScoreCardLabels.hide : HealthScoreCardLabels.show) details")
+                .accessibilityHint(AccessibilityLabels.doubleTapToToggleDetails)
             }
             
             // Enhanced circular progress indicator with haptic feedback
@@ -381,7 +381,7 @@ struct HealthScoreCard: View {
                         
                         HStack {
                             VStack(alignment: .leading, spacing: 4) {
-                                Text("Performance Level")
+                                Text(HealthScoreCardLabels.performanceLevel)
                                     .font(.caption)
                                     .foregroundColor(.secondary)
                                 
@@ -394,7 +394,7 @@ struct HealthScoreCard: View {
                             Spacer()
                             
                             VStack(alignment: .trailing, spacing: 4) {
-                                Text("Last Updated")
+                                Text(HealthScoreCardLabels.lastUpdated)
                                     .font(.caption)
                                     .foregroundColor(.secondary)
                                 
@@ -412,9 +412,9 @@ struct HealthScoreCard: View {
                                 onRefresh?()
                             }) {
                                 HStack(spacing: 4) {
-                                    Image(systemName: "arrow.clockwise")
+                                    Image(systemName: HealthScoreCardLabels.Icon.arrow_clockwise)
                                         .font(.caption)
-                                    Text("Refresh")
+                                    Text(HealthScoreCardLabels.refresh)
                                         .font(.caption)
                                         .fontWeight(.medium)
                                 }
@@ -424,7 +424,7 @@ struct HealthScoreCard: View {
                                 .foregroundColor(.blue)
                                 .cornerRadius(8)
                             }
-                            .accessibilityLabel("Refresh health score")
+                            .accessibilityLabel(AccessibilityLabels.refresh)
 
                             Spacer()
                         }
@@ -471,7 +471,7 @@ struct HealthScoreCard: View {
         .animation(.easeInOut(duration: 0.1), value: isPressed)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
-        .accessibilityHint("Double tap to toggle detailed information")
+        .accessibilityHint(AccessibilityLabels.lastUpdated)
     }
     
     private var statusColor: Color {
@@ -507,10 +507,14 @@ struct HealthScoreCard: View {
     
     private var performanceDescription: String {
         switch status {
-        case .excellent: return "Optimal performance with all systems running smoothly"
-        case .good: return "Good performance with minor optimizations possible"
-        case .fair: return "Fair performance, some improvements recommended"
-        case .poor: return "Poor performance, immediate attention needed"
+        case .excellent:
+            return HealthScoreCardLabels.optimalPerformance
+        case .good:
+            return HealthScoreCardLabels.goodPerformance
+        case .fair:
+            return HealthScoreCardLabels.fairPerformance
+        case .poor:
+            return HealthScoreCardLabels.poorPerformance
         }
     }
 }
@@ -547,6 +551,14 @@ struct WideHealthScoreCard: View {
         case .fair: return .orange
         case .poor: return .red
         }
+    }
+
+    private var progressGradient: LinearGradient {
+        LinearGradient(
+            colors: [statusColor.opacity(0.72), statusColor],
+            startPoint: .leading,
+            endPoint: .trailing
+        )
     }
 
     var body: some View {
@@ -601,7 +613,7 @@ struct WideHealthScoreCard: View {
 
                 VStack(alignment: .leading, spacing: 10) {
                     HStack {
-                        Text("Overall health")
+                        Text(HealthScoreCardLabels.overallHealth)
                             .font(.subheadline.weight(.medium))
                             .foregroundStyle(.primary)
                         Spacer()
@@ -615,11 +627,7 @@ struct WideHealthScoreCard: View {
                             Capsule()
                                 .fill(Color.primary.opacity(0.08))
                             Capsule()
-                                .fill(LinearGradient(
-                                    colors: [statusColor.opacity(0.72), statusColor],
-                                    startPoint: .leading,
-                                    endPoint: .trailing
-                                ))
+                                .fill(progressGradient)
                                 .frame(width: geometry.size.width * CGFloat(normalizedScore) / 100)
                         }
                     }
@@ -627,9 +635,9 @@ struct WideHealthScoreCard: View {
                     .accessibilityLabel("Overall health progress: \(normalizedScore) percent")
 
                     HStack {
-                        Text("Needs attention")
+                        Text(HealthScoreCardLabels.needsAttention)
                         Spacer()
-                        Text("Excellent")
+                        Text(HealthScoreCardLabels.excellent)
                     }
                     .font(.caption2)
                     .foregroundStyle(.tertiary)
