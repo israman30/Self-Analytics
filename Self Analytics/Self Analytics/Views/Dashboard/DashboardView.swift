@@ -330,7 +330,7 @@ struct DashboardView: View {
                 
                 Spacer()
                 
-                Text("4")
+                Text(DashboardViewLabels.four)
                     .font(.caption)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 4)

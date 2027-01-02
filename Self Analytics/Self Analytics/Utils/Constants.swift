@@ -206,6 +206,7 @@ struct DashboardViewLabels {
     static let loading = "Loading"
     static let yes = "Yes"
     static let no = "No"
+    static let four = "4"
     
     static func moreAlerts(_ count: Int) -> String {
         "+\(count) more alerts"

@@ -760,6 +760,7 @@
       }
     },
     "4" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
