@@ -34,7 +34,7 @@ struct SpeedTestView: View {
                         .buttonStyle(.borderedProminent)
                         .controlSize(.large)
                         .accessibilityLabel(result == nil ? SpeedTestViewLabels.startTest : SpeedTestViewLabels.testAgain)
-                        .accessibilityHint("Starts the network speed test")
+                        .accessibilityHint(AccessibilityLabels.startNetworkSpeedTest)
                     }
                 }
                 .padding(24)
@@ -49,7 +49,7 @@ struct SpeedTestView: View {
                     }
                     .disabled(testHistory.isEmpty)
                     .accessibilityLabel(SpeedTestViewLabels.history)
-                    .accessibilityHint(testHistory.isEmpty ? "No test history available" : "View past speed test results")
+                    .accessibilityHint(testHistory.isEmpty ? AccessibilityHints.noTestHistoryAvailable : AccessibilityHints.viewPastSpeedTestResults)
                 }
                 
                 ToolbarItem(placement: .navigationBarTrailing) {
@@ -57,7 +57,7 @@ struct SpeedTestView: View {
                         dismiss()
                     }
                     .accessibilityLabel(SpeedTestViewLabels.done)
-                    .accessibilityHint("Closes the speed test view")
+                    .accessibilityHint(AccessibilityHints.closeSpeedTestView)
                 }
             }
             .sheet(isPresented: $showingHistory) {

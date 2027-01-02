@@ -223,8 +223,7 @@ struct DataUsageMainContent: View {
                 }
             }
             
-            if #available(iOS 16.0, *) {
-                Chart(dataUsageService.getChartData(for: selectedPeriod)) { data in
+            Chart(dataUsageService.getChartData(for: selectedPeriod)) { data in
                     AreaMark(
                         x: .value(DataUsageLabels.time, data.date),
                         y: .value(DataUsageLabels.usage, data.totalBytes)
@@ -260,22 +259,6 @@ struct DataUsageMainContent: View {
                             }
                         }
                     }
-                }
-            } else {
-                // Fallback for iOS < 16
-                VStack {
-                    Text(DataUsageLabels.chartsRequireiOS16orLater)
-                        .font(.caption)
-                        .foregroundColor(.secondary)
-                    
-                    Rectangle()
-                        .fill(Color.gray.opacity(0.2))
-                        .frame(height: 200)
-                        .overlay(
-                            Text(DataUsageLabels.chartPreview)
-                                .foregroundColor(.secondary)
-                        )
-                }
             }
         }
         .padding()

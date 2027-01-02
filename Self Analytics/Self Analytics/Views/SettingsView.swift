@@ -54,260 +54,18 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section {
-                    HStack {
-                        Text(SettingViewLabels.deviceModel)
-                        Spacer()
-                        Text(deviceInformation.getDeviceName())
-                            .foregroundStyle(.secondary)
-                    }
-                    .accessibilityElement(children: .combine)
-                    .accessibilityLabel(
-                        "Device Model: \(deviceInformation.getDeviceName())"
-                    )
-                    
-                    HStack {
-                        Text(SettingViewLabels.systemVersion)
-                        Spacer()
-                        Text(deviceInformation.getDeviceModel())
-                            .foregroundStyle(.secondary)
-                    }
-                    .accessibilityElement(children: .combine)
-                    .accessibilityLabel(
-                        "System Version: \(deviceInformation.getDeviceModel())"
-                    )
-                    
-                } header: {
-                    Label(SettingViewLabels.currentDevice, systemImage: "iphone")
-                        .accessibilityAddTraits(.isHeader)
-                }
-                
-                Section {
-                    Toggle(SettingViewLabels.enableNotifications, isOn: $notificationsEnabled)
-                        .accessibilityLabel(SettingViewLabels.enableNotifications)
-                        .accessibilityHint(
-                            AccessibilityHints.enable_or_disable_push_notifications_for_device_alerts
-                        )
-                        .onChange(of: notificationsEnabled) { _, newValue in
-                            if newValue {
-                                Task {
-                                    let granted = await ProactiveNotificationService.shared.handleUserEnabledNotifications()
-                                    if !granted {
-                                        await MainActor.run {
-                                            notificationsEnabled = false
-                                            showNotificationsDeniedAlert = true
-                                        }
-                                    }
-                                }
-                            } else {
-                                ProactiveNotificationService.shared.handleUserDisabledNotifications()
-                            }
-                        }
-                    
-                    if notificationsEnabled {
-                        Toggle(SettingViewLabels.showAlerts, isOn: $showAlerts)
-                            .accessibilityLabel(SettingViewLabels.showAlerts)
-                            .accessibilityHint(
-                                AccessibilityHints.show_or_hide_alert_notifications_in_the_app
-                            )
-                        
-                        Toggle("Weekly Health Summary", isOn: $weeklyHealthSummaryEnabled)
-                            .onChange(of: weeklyHealthSummaryEnabled) { _, _ in
-                                Task { await ProactiveNotificationService.shared.refreshScheduling() }
-                            }
-                            .accessibilityLabel("Weekly Health Summary")
-                            .accessibilityHint("Sunday morning notification with your device health summary")
-                    }
-                } header: {
-                    Label(SettingViewLabels.notifications, systemImage: "bell.badge")
-                        .accessibilityAddTraits(.isHeader)
-                }
-                
-                Section {
-                    Picker(SettingViewLabels.autorefreshInterval, selection: $autoRefreshInterval) {
-                        Text(SettingViewLabels.TimeIntervar.two_seconds)
-                            .tag(2.0)
-                        Text(SettingViewLabels.TimeIntervar.five_seconds)
-                            .tag(5.0)
-                        Text(SettingViewLabels.TimeIntervar.ten_seconds)
-                            .tag(10.0)
-                        Text(SettingViewLabels.TimeIntervar.thirty_seonconds)
-                            .tag(30.0)
-                    }
-                    .accessibilityLabel(SettingViewLabels.autorefreshInterval)
-                    .accessibilityHint(
-                        AccessibilityHints.select_how_often_the_app_should_refresh_device_metrics
-                    )
-                    
-                } header: {
-                    Label(SettingViewLabels.appSettings, systemImage: "slider.horizontal.3")
-                        .accessibilityAddTraits(.isHeader)
-                }
-                
-                Section {
-                    Button {
-                        activeSheet = .dataUsageSettings
-                    } label: {
-                        HStack {
-                            Label("Data Usage Settings", systemImage: "antenna.radiowaves.left.and.right")
-                            Spacer()
-                            Image(systemName: "chevron.right")
-                                .font(.caption.weight(.semibold))
-                                .foregroundStyle(.tertiary)
-                        }
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Data Usage Settings")
-                    .accessibilityHint("Configure data usage limits and alerts")
-                    .accessibilityAddTraits(.isButton)
-                    
-                    HStack {
-                        Text("Active Limits")
-                        Spacer()
-                        Text("\(dataUsageService.dataUsageLimits.filter { $0.isEnabled }.count)")
-                            .foregroundColor(.secondary)
-                    }
-                    .accessibilityElement(children: .combine)
-                    .accessibilityLabel("Active data usage limits: \(dataUsageService.dataUsageLimits.filter { $0.isEnabled }.count)")
-                    
-                    HStack {
-                        Text("Active Alerts")
-                        Spacer()
-                        Text("\(dataUsageService.activeAlerts.filter { !$0.isRead }.count)")
-                            .foregroundColor(.secondary)
-                    }
-                    .accessibilityElement(children: .combine)
-                    .accessibilityLabel("Active data usage alerts: \(dataUsageService.activeAlerts.filter { !$0.isRead }.count)")
-                    
-                } header: {
-                    Label("Data Usage", systemImage: "chart.bar.doc.horizontal")
-                        .accessibilityAddTraits(.isHeader)
-                } footer: {
-                    Text("Configure data usage limits and alerts to monitor your cellular and Wi-Fi data consumption.")
-                }
-                
-                Section {
-                    HStack {
-                        Text(SettingViewLabels.version)
-                        Spacer()
-                        Text(SettingViewLabels.version_number)
-                            .foregroundColor(.secondary)
-                    }
-                    .accessibilityElement(children: .combine)
-                    .accessibilityLabel("App Version: \(SettingViewLabels.version_number)")
-                    
-                    HStack {
-                        Text(SettingViewLabels.build)
-                        Spacer()
-                        Text(SettingViewLabels.build_number)
-                            .foregroundColor(.secondary)
-                    }
-                    .accessibilityElement(children: .combine)
-                    .accessibilityLabel("Build Number: \(SettingViewLabels.build_number)")
-                } header: {
-                    Label(SettingViewLabels.about, systemImage: "info.circle")
-                        .accessibilityAddTraits(.isHeader)
-                }
-                
-                Section {
-                    Button {
-                        activeSheet = .privacyPolicy
-                    } label: {
-                        HStack {
-                            Label(SettingViewLabels.privacyPolicy, systemImage: "hand.raised")
-                            Spacer()
-                            Image(systemName: "chevron.right")
-                                .font(.caption.weight(.semibold))
-                                .foregroundStyle(.tertiary)
-                        }
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(SettingViewLabels.privacyPolicy)
-                    .accessibilityHint(AccessibilityLabels.tapToViewOurPrivacyPolicy)
-                    .accessibilityAddTraits(.isButton)
-                    
-                    Button {
-                        activeSheet = .termsOfService
-                    } label: {
-                        HStack {
-                            Label(SettingViewLabels.termsOfService, systemImage: "doc.text")
-                            Spacer()
-                            Image(systemName: "chevron.right")
-                                .font(.caption.weight(.semibold))
-                                .foregroundStyle(.tertiary)
-                        }
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(SettingViewLabels.termsOfService)
-                    .accessibilityHint(AccessibilityLabels.tapToViewOurTermsOfService)
-                    .accessibilityAddTraits(.isButton)
-                    
-                    Button {
-                        activeSheet = .contactSupport
-                    } label: {
-                        HStack {
-                            Label(SettingViewLabels.contactSupport, systemImage: "envelope")
-                            Spacer()
-                            Image(systemName: "chevron.right")
-                                .font(.caption.weight(.semibold))
-                                .foregroundStyle(.tertiary)
-                        }
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(SettingViewLabels.contactSupport)
-                    .accessibilityHint(AccessibilityLabels.tapToContactOurSupportTeam)
-                    .accessibilityAddTraits(.isButton)
-                } header: {
-                    Label(SettingViewLabels.support, systemImage: "questionmark.circle")
-                        .accessibilityAddTraits(.isHeader)
-                }
-                
-                Section {
-                    Button {
-                        Task { await exportData() }
-                    } label: {
-                        Label(SettingViewLabels.exportData, systemImage: "square.and.arrow.up")
-                    }
-                    .disabled(dataManagementService.isExporting)
-                    .accessibilityLabel(SettingViewLabels.exportData)
-                    .accessibilityHint(AccessibilityLabels.tapToExportYourData)
-                    .accessibilityAddTraits(.isButton)
-                    
-                    if dataManagementService.isExporting {
-                        HStack {
-                            ProgressView()
-                                .scaleEffect(0.8)
-                                .accessibilityLabel(AccessibilityLabels.exportInProgress)
-                            Text(SettingViewLabels.exportInProgress)
-                                .foregroundColor(.secondary)
-                        }
-                        .accessibilityElement(children: .combine)
-                        .accessibilityLabel(AccessibilityLabels.exportingDataPleaseWait)
-                    }
-                    
-                    Button(SettingViewLabels.clearAllData, role: .destructive) {
-                        showingClearDataAlert = true
-                    }
-                    .disabled(dataManagementService.isClearing)
-                    .accessibilityLabel(SettingViewLabels.clearAllData)
-                    .accessibilityHint(AccessibilityLabels.tapToClearAllYourData_thisActionCannotBeUndone)
-                    .accessibilityAddTraits(.isButton)
-                    
-                    if dataManagementService.isClearing {
-                        HStack {
-                            ProgressView()
-                                .scaleEffect(0.8)
-                                .accessibilityLabel(AccessibilityLabels.clearingInProgress)
-                            Text(SettingViewLabels.clearingData)
-                                .foregroundColor(.secondary)
-                        }
-                        .accessibilityElement(children: .combine)
-                        .accessibilityLabel(AccessibilityLabels.clearingInProgress)
-                    }
-                } header: {
-                    Label(SettingViewLabels.data, systemImage: "externaldrive")
-                        .accessibilityAddTraits(.isHeader)
-                }
+                SettingsFormSections(
+                    notificationsEnabled: $notificationsEnabled,
+                    autoRefreshInterval: $autoRefreshInterval,
+                    showAlerts: $showAlerts,
+                    weeklyHealthSummaryEnabled: $weeklyHealthSummaryEnabled,
+                    activeSheet: $activeSheet,
+                    dataUsageService: dataUsageService,
+                    dataManagementService: dataManagementService,
+                    onExport: { Task { await exportData() } },
+                    onClear: { showingClearDataAlert = true },
+                    onNotificationsDenied: { showNotificationsDeniedAlert = true }
+                )
             }
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
@@ -342,20 +100,20 @@ struct SettingsView: View {
             } message: {
                 Text(SettingViewLabels.clearDataMessage)
             }
-            .alert("Error", isPresented: $showingErrorAlert) {
-                Button("OK", role: .cancel) { }
+            .alert(SettingViewLabels.error, isPresented: $showingErrorAlert) {
+                Button(SettingViewLabels.ok, role: .cancel) { }
             } message: {
                 Text(errorMessage)
             }
-            .alert("Notifications are Disabled", isPresented: $showNotificationsDeniedAlert) {
-                Button("Open iOS Settings") {
+            .alert(SettingViewLabels.notificationsAreDisabled, isPresented: $showNotificationsDeniedAlert) {
+                Button(SettingViewLabels.openiOSSettings) {
                     if let url = URL(string: UIApplication.openSettingsURLString) {
                         openURL(url)
                     }
                 }
-                Button("OK", role: .cancel) {}
+                Button(SettingViewLabels.ok, role: .cancel) {}
             } message: {
-                Text("To turn them on, open iOS Settings → Notifications → Self Analytics.")
+                Text(SettingViewLabels.toTurnThemOn)
             }
             .navigationTitle(SettingViewLabels.settings)
             .navigationBarTitleDisplayMode(.large)
@@ -370,7 +128,7 @@ struct SettingsView: View {
             exportURLs = urls
             showingExportSheet = true
         } catch {
-            errorMessage = "Failed to export data: \(error.localizedDescription)"
+            errorMessage = SettingViewLabels.exportError
             showingErrorAlert = true
         }
     }
@@ -381,6 +139,162 @@ struct SettingsView: View {
         notificationsEnabled = true
         autoRefreshInterval = 5.0
         showAlerts = true
+    }
+    
+    private struct SettingsFormSections: View {
+        @Binding var notificationsEnabled: Bool
+        @Binding var autoRefreshInterval: Double
+        @Binding var showAlerts: Bool
+        @Binding var weeklyHealthSummaryEnabled: Bool
+        @Binding var activeSheet: SettingsSheet?
+        @ObservedObject var dataUsageService: DataUsageService
+        @ObservedObject var dataManagementService: DataManagementService
+        let onExport: () -> Void
+        let onClear: () -> Void
+        let onNotificationsDenied: () -> Void
+        private let deviceInformation = DeviceInformation()
+
+        var body: some View {
+            Group {
+                deviceSection
+                notificationsSection
+                appSettingsSection
+                dataUsageSection
+                aboutSection
+                supportSection
+                dataManagementSection
+            }
+        }
+
+        private var deviceSection: some View {
+            Section {
+                infoRow(SettingViewLabels.deviceModel, value: deviceInformation.getDeviceName(), label: "Device Model")
+                infoRow(SettingViewLabels.systemVersion, value: deviceInformation.getDeviceModel(), label: "System Version")
+            } header: {
+                Label(SettingViewLabels.currentDevice, systemImage: SettingViewLabels.Icon.iphone)
+            }
+        }
+
+        private var notificationsSection: some View {
+            Section {
+                Toggle(SettingViewLabels.enableNotifications, isOn: $notificationsEnabled)
+                    .accessibilityHint(AccessibilityHints.enable_or_disable_push_notifications_for_device_alerts)
+                    .onChange(of: notificationsEnabled) { _, enabled in
+                        if enabled {
+                            Task {
+                                let granted = await ProactiveNotificationService.shared.handleUserEnabledNotifications()
+                                if !granted {
+                                    await MainActor.run {
+                                        notificationsEnabled = false
+                                        onNotificationsDenied()
+                                    }
+                                }
+                            }
+                        } else {
+                            ProactiveNotificationService.shared.handleUserDisabledNotifications()
+                        }
+                    }
+                if notificationsEnabled {
+                    Toggle(SettingViewLabels.showAlerts, isOn: $showAlerts)
+                        .accessibilityHint(AccessibilityHints.show_or_hide_alert_notifications_in_the_app)
+                    Toggle(SettingViewLabels.weeklyHealthSummary, isOn: $weeklyHealthSummaryEnabled)
+                        .onChange(of: weeklyHealthSummaryEnabled) { _, _ in
+                            Task { await ProactiveNotificationService.shared.refreshScheduling() }
+                        }
+                        .accessibilityHint(AccessibilityLabels.weeklyHealthSummaryHint)
+                }
+            } header: {
+                Label(SettingViewLabels.notifications, systemImage: SettingViewLabels.Icon.bell_badge)
+            }
+        }
+
+        private var appSettingsSection: some View {
+            Section {
+                Picker(SettingViewLabels.autorefreshInterval, selection: $autoRefreshInterval) {
+                    Text(SettingViewLabels.TimeIntervar.two_seconds).tag(2.0)
+                    Text(SettingViewLabels.TimeIntervar.five_seconds).tag(5.0)
+                    Text(SettingViewLabels.TimeIntervar.ten_seconds).tag(10.0)
+                    Text(SettingViewLabels.TimeIntervar.thirty_seonconds).tag(30.0)
+                }
+                .accessibilityHint(AccessibilityHints.select_how_often_the_app_should_refresh_device_metrics)
+            } header: {
+                Label(SettingViewLabels.appSettings, systemImage: SettingViewLabels.Icon.slider_horizontal_3)
+            }
+        }
+
+        private var dataUsageSection: some View {
+            Section {
+                Button { activeSheet = .dataUsageSettings } label: {
+                    Label(SettingViewLabels.dataUsageSettings, systemImage: SettingViewLabels.Icon.antenna_radiowaves_left_and_right)
+                }
+                infoRow(SettingViewLabels.activeLimits, value: "\(dataUsageService.dataUsageLimits.filter { $0.isEnabled }.count)", label: "Active data usage limits")
+                infoRow(SettingViewLabels.activeLimits, value: "\(dataUsageService.activeAlerts.filter { !$0.isRead }.count)", label: "Active data usage alerts")
+            } header: {
+                Label(SettingViewLabels.dataUsage, systemImage: SettingViewLabels.Icon.chart_bar_doc_horizontal)
+            } footer: {
+                Text(SettingViewLabels.dataUsageFooter)
+            }
+        }
+
+        private var aboutSection: some View {
+            Section {
+                infoRow(SettingViewLabels.version, value: SettingViewLabels.version_number, label: "App Version")
+                infoRow(SettingViewLabels.build, value: SettingViewLabels.build_number, label: "Build Number")
+            } header: {
+                Label(SettingViewLabels.about, systemImage: SettingViewLabels.Icon.info_circle)
+            }
+        }
+
+        private var supportSection: some View {
+            Section {
+                disclosureRow(SettingViewLabels.privacyPolicy, icon: SettingViewLabels.Icon.hand_raised) { activeSheet = .privacyPolicy }
+                disclosureRow(SettingViewLabels.termsOfService, icon: SettingViewLabels.Icon.doc_text) { activeSheet = .termsOfService }
+                disclosureRow(SettingViewLabels.contactSupport, icon: SettingViewLabels.Icon.envelope) { activeSheet = .contactSupport }
+            } header: {
+                Label(SettingViewLabels.support, systemImage: SettingViewLabels.Icon.questionmark_circle)
+            }
+        }
+
+        private var dataManagementSection: some View {
+            Section {
+                Button(action: onExport) {
+                    Label(SettingViewLabels.exportData, systemImage: SettingViewLabels.Icon.square_and_arrow_up)
+                }
+                .disabled(dataManagementService.isExporting)
+                if dataManagementService.isExporting { progressRow(SettingViewLabels.exportInProgress) }
+                Button(SettingViewLabels.clearAllData, role: .destructive, action: onClear)
+                    .disabled(dataManagementService.isClearing)
+                if dataManagementService.isClearing { progressRow(SettingViewLabels.clearingData) }
+            } header: {
+                Label(SettingViewLabels.data, systemImage: SettingViewLabels.Icon.externaldrive)
+            }
+        }
+
+        private func infoRow(_ title: String, value: String, label: String) -> some View {
+            HStack {
+                Text(title)
+                Spacer()
+                Text(value).foregroundStyle(.secondary)
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel("\(label): \(value)")
+        }
+
+        private func disclosureRow(_ title: String, icon: String, action: @escaping () -> Void) -> some View {
+            Button(action: action) {
+                Label(title, systemImage: icon)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .buttonStyle(.plain)
+        }
+
+        private func progressRow(_ title: String) -> some View {
+            HStack {
+                ProgressView().scaleEffect(0.8)
+                Text(title).foregroundStyle(.secondary)
+            }
+            .accessibilityElement(children: .combine)
+        }
     }
 }
 

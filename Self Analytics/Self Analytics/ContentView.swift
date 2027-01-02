@@ -21,3 +21,8 @@ struct ContentView: View {
 #Preview {
     ContentView()
 }
+
+#Preview("ContentView — Dark Mode") {
+    ContentView()
+        .preferredColorScheme(.dark)
+}

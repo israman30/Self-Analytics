@@ -27,16 +27,16 @@ struct NotificationPermissionPromptView: View {
         NavigationStack {
             VStack(spacing: 16) {
                 VStack(spacing: 10) {
-                    Image(systemName: "bell.badge.fill")
+                    Image(systemName: NotificationPermissionPromptViewLabels.Icon.bell_badge_fill)
                         .font(.system(size: 44))
                         .foregroundStyle(.tint)
                         .accessibilityHidden(true)
                     
-                    Text("Enable Notifications")
+                    Text(NotificationPermissionPromptViewLabels.enableNotifications)
                         .font(.title2)
                         .fontWeight(.bold)
                     
-                    Text("Get alerts for network changes, high CPU/memory, low storage, battery drain, and iOS update recommendations. You can change this any time in Settings.")
+                    Text(NotificationPermissionPromptViewLabels.notificationDescription)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
@@ -45,15 +45,15 @@ struct NotificationPermissionPromptView: View {
                 
                 if authorizationDenied {
                     VStack(spacing: 8) {
-                        Text("Notifications are currently disabled for Self Analytics.")
+                        Text(NotificationPermissionPromptViewLabels.notificationsDisabled)
                             .font(.subheadline)
                             .fontWeight(.semibold)
-                        Text("To turn them on, open iOS Settings → Notifications → Self Analytics.")
+                        Text(NotificationPermissionPromptViewLabels.openSettingsInstructions)
                             .font(.caption)
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.center)
                         
-                        Button("Open iOS Settings") {
+                        Button(NotificationPermissionPromptViewLabels.openSettingsButton) {
                             if let url = URL(string: UIApplication.openSettingsURLString) {
                                 openURL(url)
                             }
@@ -73,7 +73,7 @@ struct NotificationPermissionPromptView: View {
                             if isRequesting {
                                 ProgressView()
                             }
-                            Text(isRequesting ? "Requesting…" : "Enable Notifications")
+                            Text(isRequesting ? NotificationPermissionPromptViewLabels.requesting : NotificationPermissionPromptViewLabels.enableNotifications)
                                 .fontWeight(.semibold)
                         }
                         .frame(maxWidth: .infinity)
@@ -82,7 +82,7 @@ struct NotificationPermissionPromptView: View {
                     .buttonStyle(.borderedProminent)
                     .disabled(isRequesting)
                     
-                    Button("Not Now") {
+                    Button(NotificationPermissionPromptViewLabels.notNow) {
                         notificationsEnabled = false
                         ProactiveNotificationService.shared.handleUserDisabledNotifications()
                         isPresented = false
@@ -92,11 +92,11 @@ struct NotificationPermissionPromptView: View {
                 }
             }
             .padding(24)
-            .navigationTitle("Notifications")
+            .navigationTitle(NotificationPermissionPromptViewLabels.notificationsTitle)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Close") { isPresented = false }
+                    Button(NotificationPermissionPromptViewLabels.close) { isPresented = false }
                         .disabled(isRequesting)
                 }
             }

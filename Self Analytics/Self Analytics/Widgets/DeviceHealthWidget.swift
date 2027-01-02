@@ -438,11 +438,9 @@ struct MetricRow: View {
     }
 }
 
-#Preview(as: .systemSmall) {
-    DeviceHealthWidget()
-} timeline: {
-    DeviceHealthEntry(
-        date: Date(),
+#Preview("Legacy Widget — Small") {
+    SmallWidgetView(entry: DeviceHealthEntry(
+        date: .now,
         healthScore: 85,
         memoryUsage: 65,
         batteryLevel: 75,
@@ -453,14 +451,14 @@ struct MetricRow: View {
         cellularDataUsage: "1.2 GB",
         wifiDataUsage: "8.5 GB",
         totalDataUsage: "9.7 GB"
-    )
+    ))
+    .frame(width: 170, height: 170)
+    .background(Color(.systemBackground))
 }
 
-#Preview(as: .systemMedium) {
-    DeviceHealthWidget()
-} timeline: {
-    DeviceHealthEntry(
-        date: Date(),
+#Preview("Legacy Widget — Medium") {
+    MediumWidgetView(entry: DeviceHealthEntry(
+        date: .now,
         healthScore: 85,
         memoryUsage: 65,
         batteryLevel: 75,
@@ -471,5 +469,7 @@ struct MetricRow: View {
         cellularDataUsage: "2.8 GB",
         wifiDataUsage: "5.2 GB",
         totalDataUsage: "8.0 GB"
-    )
-} 
+    ))
+    .frame(width: 360, height: 170)
+    .background(Color(.systemBackground))
+}

@@ -18,8 +18,8 @@ import UserNotifications
 /// - Defers the system notification prompt until after onboarding to avoid stacking multiple modal experiences.
 struct MainTabView: View {
     @AppStorage(StorageProperties.notificationsEnabled) private var notificationsEnabled = true
-    @AppStorage("didShowNotificationsPermissionPrompt") private var didShowNotificationsPermissionPrompt = false
-    @AppStorage("didShowWelcome") private var didShowWelcome = false
+    @AppStorage(StorageProperties.didShowNotificationsPermissionPrompt) private var didShowNotificationsPermissionPrompt = false
+    @AppStorage(StorageProperties.didShowWelcome) private var didShowWelcome = false
     
     @State private var activeSheet: ActiveSheet?
     @State private var showNotificationsPermissionAlert = false
@@ -83,29 +83,29 @@ struct MainTabView: View {
                 }
             }
         }
-        .alert("Enable Notifications", isPresented: $showNotificationsPermissionAlert) {
-            Button(isRequestingNotifications ? "Requesting…" : "Enable") {
+        .alert(MainTabViewLabels.enableNotifications, isPresented: $showNotificationsPermissionAlert) {
+            Button(isRequestingNotifications ? MainTabViewLabels.requesting : MainTabViewLabels.enable) {
                 requestNotificationsPermission()
             }
             .disabled(isRequestingNotifications)
             
-            Button("Not Now", role: .cancel) {
+            Button(MainTabViewLabels.notNow, role: .cancel) {
                 notificationsEnabled = false
                 ProactiveNotificationService.shared.handleUserDisabledNotifications()
             }
             .disabled(isRequestingNotifications)
         } message: {
-            Text("Get alerts for network changes, high CPU/memory, low storage, battery drain, and iOS update recommendations. You can change this any time in Settings.")
+            Text(MainTabViewLabels.notificationDescription)
         }
-        .alert("Notifications are Disabled", isPresented: $showNotificationsDeniedAlert) {
-            Button("Open iOS Settings") {
+        .alert(MainTabViewLabels.notificationsAreDisabled, isPresented: $showNotificationsDeniedAlert) {
+            Button(MainTabViewLabels.openiOSSettings) {
                 if let url = URL(string: UIApplication.openSettingsURLString) {
                     openURL(url)
                 }
             }
-            Button("OK", role: .cancel) {}
+            Button(MainTabViewLabels.ok, role: .cancel) {}
         } message: {
-            Text("To turn them on, open iOS Settings → Notifications → Self Analytics.")
+            Text(MainTabViewLabels.toTurnThemOn)
         }
         .task {
             if maybeShowWelcomeIfNeeded() { return }
