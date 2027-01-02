@@ -58,12 +58,14 @@ struct DashboardView: View {
                             )
                                 .padding(.horizontal)
                         } else {
-                            dashboardLoadingState
+                            DashboardLoadingView()
                                 .padding(.horizontal)
                         }
                         
-                        metricsSectionHeader
-                        metricsGrid
+                        DashboardMetricsHeaderView()
+                        MetricsGrid(health: metricsService.currentHealth) { kind in
+                            openMetric(kind)
+                        }
                         
                         if !alertService.activeAlerts.isEmpty {
                             alertsSection
@@ -199,161 +201,6 @@ struct DashboardView: View {
                 .shadow(color: .black.opacity(0.05), radius: 3, x: 0, y: 2)
         )
         .accessibilityElement(children: .combine)
-    }
-
-    private var dashboardLoadingState: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                ProgressView()
-                Text(DashboardViewLabels.loadingMetrics)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                Spacer()
-            }
-            
-            Text(DashboardViewLabels.pullToRefreshHint)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-        }
-        .padding()
-        .background(Color(.systemBackground))
-        .cornerRadius(12)
-        .shadow(color: .black.opacity(0.08), radius: 2, x: 0, y: 1)
-        .accessibilityElement(children: .combine)
-    }
-    
-    private var metricsSectionHeader: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(DashboardViewLabels.metrics)
-                .font(.headline)
-                .foregroundColor(.primary)
-                .accessibilityAddTraits(.isHeader)
-            
-            Text(DashboardViewLabels.tapAMetricForDetails)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal)
-        .accessibilityElement(children: .combine)
-    }
-    
-    private var metricsGrid: some View {
-        LazyVGrid(columns: [
-            GridItem(.flexible()),
-            GridItem(.flexible())
-        ], spacing: 16) {
-            if let health = metricsService.currentHealth {
-                // Memory Card
-                Button {
-                    openMetric(.memory)
-                } label: {
-                    MetricCard(
-                        title: DashboardViewLabels.MetricCard.memory,
-                        value: ByteCountFormatter.string(fromByteCount: Int64(health.memory.usedMemory), countStyle: .memory),
-                        subtitle: "of \(ByteCountFormatter.string(fromByteCount: Int64(health.memory.totalMemory), countStyle: .memory))",
-                        percentage: health.memory.usagePercentage,
-                        color: health.memory.isHighUsage ? .orange : .blue,
-                        icon: DashboardViewLabels.Icon.memorychip,
-                        isAlert: health.memory.isHighUsage
-                    )
-                }
-                .buttonStyle(.plain)
-                
-                // CPU Card
-                Button {
-                    openMetric(.cpu)
-                } label: {
-                    MetricCard(
-                        title: DashboardViewLabels.MetricCard.cpu,
-                        value: "\(String(format: "%.1f", health.cpu.usagePercentage))%",
-                        subtitle: health.cpu.isHighUsage ? DashboardViewLabels.MetricCard.highUsage : DashboardViewLabels.MetricCard.normal,
-                        percentage: health.cpu.usagePercentage,
-                        color: health.cpu.isHighUsage ? .orange : .green,
-                        icon: DashboardViewLabels.Icon.cpu,
-                        isAlert: health.cpu.isHighUsage
-                    )
-                }
-                .buttonStyle(.plain)
-                
-                // Battery Card
-                Button {
-                    openMetric(.battery)
-                } label: {
-                    MetricCard(
-                        title: DashboardViewLabels.MetricCard.battery,
-                        value: "\(String(format: "%.0f", health.battery.level * 100))%",
-                        subtitle: health.battery.isCharging ? DashboardViewLabels.MetricCard.charging : health.battery.isLowPowerMode ? DashboardViewLabels.MetricCard.lowPowerMode : health.battery.health.description,
-                        percentage: Double(health.battery.level) * 100,
-                        color: batteryColor(for: health.battery),
-                        icon: batteryIcon(for: health.battery),
-                        isAlert: health.battery.isLowBattery
-                    )
-                }
-                .buttonStyle(.plain)
-                
-                // Storage Card
-                Button {
-                    openMetric(.storage)
-                } label: {
-                    MetricCard(
-                        title: DashboardViewLabels.MetricCard.storage,
-                        value: health.storage.formattedUsedSpace,
-                        subtitle: "of \(health.storage.formattedTotalSpace)",
-                        percentage: health.storage.usagePercentage,
-                        color: health.storage.isLowStorage ? .red : .blue,
-                        icon: DashboardViewLabels.Icon.externaldrive_fill,
-                        isAlert: health.storage.isLowStorage
-                    )
-                }
-                .buttonStyle(.plain)
-                
-                // Network Card
-                Button {
-                    openMetric(.network)
-                } label: {
-                    MetricCard(
-                        title: DashboardViewLabels.MetricCard.network,
-                        value: health.network.status.isConnected ? "\(String(format: "%.1f", health.network.downloadSpeed)) Mbps" : health.network.status.description,
-                        subtitle: getNetworkSubtitle(for: health.network),
-                        color: networkColor(for: health.network),
-                        icon: networkIcon(for: health.network),
-                        isAlert: !health.network.status.isConnected || health.network.isSlowConnection,
-                        showCellularIndicator: health.network.connectionType == .cellular
-                    )
-                }
-                .buttonStyle(.plain)
-                
-                // Available Storage Card
-                Button {
-                    openMetric(.available)
-                } label: {
-                    MetricCard(
-                        title: DashboardViewLabels.MetricCard.available,
-                        value: health.storage.formattedAvailableSpace,
-                        subtitle: DashboardViewLabels.MetricCard.freeSpace,
-                        color: health.storage.availableSpace < 5 * 1024 * 1024 * 1024 ? .red : .green,
-                        icon: DashboardViewLabels.Icon.externaldrive,
-                        isAlert: health.storage.availableSpace < 5 * 1024 * 1024 * 1024
-                    )
-                }
-                .buttonStyle(.plain)
-            } else {
-                ForEach(0..<6, id: \.self) { _ in
-                    MetricCard(
-                        title: DashboardViewLabels.loading,
-                        value: "—",
-                        subtitle: nil,
-                        percentage: nil,
-                        color: .blue,
-                        icon: DashboardViewLabels.Icon.circle_dotted,
-                        isAlert: false
-                    )
-                    .redacted(reason: .placeholder)
-                }
-            }
-        }
-        .padding(.horizontal)
     }
     
     private var alertsSection: some View {
@@ -740,7 +587,7 @@ struct DashboardView: View {
     private enum ActiveSheet: Identifiable, Equatable {
         case speedTest
         case dataStorage
-        case metric(MetricKind)
+        case metric(DashboardMetricKind)
         
         var id: String {
             switch self {
@@ -754,40 +601,7 @@ struct DashboardView: View {
         }
     }
     
-    private enum MetricKind: String, Identifiable, CaseIterable {
-        case memory
-        case cpu
-        case battery
-        case storage
-        case network
-        case available
-        
-        var id: String { rawValue }
-        
-        var title: String {
-            switch self {
-            case .memory: return DashboardViewLabels.MetricCard.memory
-            case .cpu: return DashboardViewLabels.MetricCard.cpu
-            case .battery: return DashboardViewLabels.MetricCard.battery
-            case .storage: return DashboardViewLabels.MetricCard.storage
-            case .network: return DashboardViewLabels.MetricCard.network
-            case .available: return DashboardViewLabels.MetricCard.available
-            }
-        }
-        
-        var systemImage: String {
-            switch self {
-            case .memory: return DashboardViewLabels.Icon.memorychip
-            case .cpu: return DashboardViewLabels.Icon.cpu
-            case .battery: return DashboardViewLabels.Icon.battery_100
-            case .storage: return DashboardViewLabels.Icon.externaldrive_fill
-            case .network: return DashboardViewLabels.Icon.wifi_fill
-            case .available: return DashboardViewLabels.Icon.externaldrive
-            }
-        }
-    }
-    
-    private func openMetric(_ kind: MetricKind) {
+    private func openMetric(_ kind: DashboardMetricKind) {
         let impact = UIImpactFeedbackGenerator(style: .light)
         impact.impactOccurred()
         activeSheet = .metric(kind)
@@ -805,7 +619,7 @@ struct DashboardView: View {
         }
     }
     
-    private func metricDetailView(kind: MetricKind) -> some View {
+    private func metricDetailView(kind: DashboardMetricKind) -> some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
@@ -825,7 +639,7 @@ struct DashboardView: View {
                         metricDetailRows(kind: kind, health: health)
                             .padding(.horizontal)
                     } else {
-                        dashboardLoadingState
+                        DashboardLoadingView()
                             .padding(.horizontal)
                     }
                 }
@@ -846,7 +660,7 @@ struct DashboardView: View {
     }
     
     @ViewBuilder
-    private func metricDetailRows(kind: MetricKind, health: DeviceHealth) -> some View {
+    private func metricDetailRows(kind: DashboardMetricKind, health: DeviceHealth) -> some View {
         VStack(spacing: 12) {
             GroupBox {
                 VStack(alignment: .leading, spacing: 10) {
@@ -915,7 +729,7 @@ struct DashboardView: View {
         .accessibilityElement(children: .combine)
     }
     
-    private func metricPrimaryValue(kind: MetricKind, health: DeviceHealth) -> String {
+    private func metricPrimaryValue(kind: DashboardMetricKind, health: DeviceHealth) -> String {
         switch kind {
         case .memory:
             return ByteCountFormatter.string(fromByteCount: Int64(health.memory.usedMemory), countStyle: .memory)
@@ -932,7 +746,7 @@ struct DashboardView: View {
         }
     }
     
-    private func metricSubtitle(kind: MetricKind, health: DeviceHealth) -> String? {
+    private func metricSubtitle(kind: DashboardMetricKind, health: DeviceHealth) -> String? {
         switch kind {
         case .memory:
             return "of \(ByteCountFormatter.string(fromByteCount: Int64(health.memory.totalMemory), countStyle: .memory))"
@@ -949,7 +763,7 @@ struct DashboardView: View {
         }
     }
     
-    private func metricPercentage(kind: MetricKind, health: DeviceHealth) -> Double? {
+    private func metricPercentage(kind: DashboardMetricKind, health: DeviceHealth) -> Double? {
         switch kind {
         case .memory:
             return health.memory.usagePercentage
@@ -964,7 +778,7 @@ struct DashboardView: View {
         }
     }
     
-    private func metricTint(kind: MetricKind, health: DeviceHealth) -> Color {
+    private func metricTint(kind: DashboardMetricKind, health: DeviceHealth) -> Color {
         switch kind {
         case .memory:
             return health.memory.isHighUsage ? .orange : .blue
@@ -981,7 +795,7 @@ struct DashboardView: View {
         }
     }
     
-    private func metricIsAlert(kind: MetricKind, health: DeviceHealth) -> Bool {
+    private func metricIsAlert(kind: DashboardMetricKind, health: DeviceHealth) -> Bool {
         switch kind {
         case .memory:
             return health.memory.isHighUsage
@@ -999,10 +813,58 @@ struct DashboardView: View {
     }
 }
 
+struct DashboardLoadingView: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                ProgressView()
+                Text(DashboardViewLabels.loadingMetrics)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                Spacer()
+            }
+
+            Text(DashboardViewLabels.pullToRefreshHint)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        .padding()
+        .background(Color(.systemBackground))
+        .cornerRadius(12)
+        .shadow(color: .black.opacity(0.08), radius: 2, x: 0, y: 1)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+struct DashboardMetricsHeaderView: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(DashboardViewLabels.metrics)
+                .font(.headline)
+                .foregroundColor(.primary)
+                .accessibilityAddTraits(.isHeader)
+
+            Text(DashboardViewLabels.tapAMetricForDetails)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal)
+        .accessibilityElement(children: .combine)
+    }
+}
+
 #Preview("Dashboard (Mock)") {
-    let metricsService: DeviceMetricsService = {
-        let service = DeviceMetricsService(startMonitoring: false)
-        service.currentHealth = DeviceHealth(
+    DashboardPreviewHost()
+}
+
+private struct DashboardPreviewHost: View {
+    @StateObject private var metricsService: DeviceMetricsService
+    @StateObject private var alertService: AlertService
+
+    init() {
+        let metricsService = DeviceMetricsService(startMonitoring: false)
+        metricsService.currentHealth = DeviceHealth(
             memory: MemoryMetrics(
                 usedMemory: 6_300_000_000,
                 totalMemory: 8_000_000_000,
@@ -1032,12 +894,9 @@ struct DashboardView: View {
             ),
             timestamp: Date().addingTimeInterval(-90)
         )
-        return service
-    }()
+        let alertService = AlertService(metricsService: metricsService, startsMonitoring: false)
 
-    let alertService: AlertService = {
-        let service = AlertService(metricsService: metricsService)
-        service.activeAlerts = [
+        alertService.activeAlerts = [
             DeviceAlert(
                 type: .lowStorage,
                 title: AlertServiceLabels.storageAlmostFull,
@@ -1055,7 +914,7 @@ struct DashboardView: View {
                 isResolved: false
             )
         ]
-        service.recommendations = [
+        alertService.recommendations = [
             DeviceRecommendation(
                 type: .clearCache,
                 title: AlertServiceLabels.clearAppCache,
@@ -1073,8 +932,12 @@ struct DashboardView: View {
                 isCompleted: false
             )
         ]
-        return service
-    }()
 
-    DashboardView(metricsService: metricsService, alertService: alertService)
+        _metricsService = StateObject(wrappedValue: metricsService)
+        _alertService = StateObject(wrappedValue: alertService)
+    }
+
+    var body: some View {
+        DashboardView(metricsService: metricsService, alertService: alertService)
+    }
 }

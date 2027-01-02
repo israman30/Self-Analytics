@@ -27,9 +27,11 @@ class AlertService: ObservableObject {
     private let alertQueue = DispatchQueue(label: "AlertService.alertQueue", qos: .userInitiated)
     private let recommendationQueue = DispatchQueue(label: "AlertService.recommendationQueue", qos: .userInitiated)
     
-    init(metricsService: DeviceMetricsService) {
+    init(metricsService: DeviceMetricsService, startsMonitoring: Bool = true) {
         self.metricsService = metricsService
-        setupObservers()
+        if startsMonitoring {
+            setupObservers()
+        }
     }
     
     private func setupObservers() {
